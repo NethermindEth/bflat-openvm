@@ -218,6 +218,29 @@ with no interrupts and no way to create a thread, which makes a plain
 load-compare-store indistinguishable from the atomic sequence. CI asserts the
 linked image contains no A-extension instruction.
 
+## Verification
+
+The library's own unsafe code is proved with
+[Kani](https://github.com/model-checking/kani), compiled for the host against
+stubs of the two OpenVM crates it calls (`verify/kani/`, `verify/run_kani.sh`,
+the Verify job of CI):
+
+- every `__sync_*` builtin of `src/sync.rs`, for every value of every width:
+  it returns the value before the operation and leaves the operation's result,
+  and `__sync_bool_compare_and_swap_*` says whether it swapped;
+- `write_output` of `src/io.rs`: for any writes whose total is at most 32
+  bytes (up to three of them), the revealed window is the bytes written, in
+  order, then zeros, with no access out of bounds; a total over 32 and a null
+  buffer panic;
+- `read_input`: however often it is called, it reads one record and hands back
+  the same buffer and length; a null out-parameter panics. The record is of up
+  to four bytes in the proof.
+
+Not proved: the RV32 line's `read_record`, which the 64-bit host build leaves
+out, and `src/ecrecover.rs`, whose unsafe calls (the curve operations without
+their checks, points from unchecked coordinates) rest on the arithmetic of the
+curve that its comments argue and the tests of `tests/secp256k1` exercise.
+
 ## Constraints
 
 **Every pointer passed to the raw intrinsics must be 8-byte aligned.** OpenVM's

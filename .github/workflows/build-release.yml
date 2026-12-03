@@ -28,6 +28,21 @@ permissions:
   contents: read
 
 jobs:
+  verify:
+    # Kani proves the unsafe code of the guest support library's own: the __sync_* builtins and the IO interface
+    # (README, Verification).
+    name: Verify (Kani)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Kani
+        uses: model-checking/kani-github-action@v1
+        with:
+          working-directory: verify/kani
+          args: --workspace
+
   build-libopenvm:
     name: Build libopenvm
     runs-on: ubuntu-latest

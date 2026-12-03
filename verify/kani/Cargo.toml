@@ -1,0 +1,16 @@
+# Kani proofs of the guest support library's own unsafe code (src/accel-rs/src/io.rs and sync.rs), built for the
+# host against stubs of the two OpenVM crates they call. Run: verify/run_kani.sh.
+[package]
+name = "accel-proofs"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+openvm = { path = "stubs/openvm" }
+openvm_rv32im_guest = { path = "stubs/openvm_rv32im_guest" }
+
+[workspace]
